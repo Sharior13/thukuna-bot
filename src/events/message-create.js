@@ -56,7 +56,8 @@ module.exports = {
         const own = linkedPlayer(message.author.id, repo);
         if (own) player = repo.findPlayer(own);
       }
-      const embed = await command.execute({ ...context, message, args, player });
+      const ownName = () => linkedPlayer(message.author.id, repo);
+      const embed = await command.execute({ ...context, message, args, player, ownName });
       if (sync.isBusy()) {
         const note = '⏳ Still importing history; numbers may change.';
         embed.footer = { text: [embed.footer?.text, note].filter(Boolean).join('\n') };

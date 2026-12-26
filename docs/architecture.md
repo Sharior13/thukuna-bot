@@ -40,6 +40,8 @@ Player kills count deaths whose killer is the name of another player seen in the
 
 `?profile` shows every leaderboard for one player.
 
+`?versus` with one name uses the sender's linked player as the other side, through `ownName()`.
+
 ## Weekly leaderboards
 
 `?leaderboards <type> week` passes `since` (7 days ago) to the board's `rows`. Sessions that cross

@@ -3,11 +3,22 @@ const { card, error, escape, usage } = require('../utils/embeds');
 
 module.exports = {
   name: 'versus',
-  usage: '?versus <a|@user> <b|@user>',
-  description: 'How often two players killed each other',
-  execute({ repo, args }) {
-    if (args.length !== 2) return usage(module.exports.usage);
-    const [a, b] = args.map((name) => repo.findPlayer(name));
+  usage: '?versus [a|@user] <b|@user>',
+  description: 'Kills between two players, or between you and one (if linked)',
+  execute({ repo, args, ownName }) {
+    let names = args;
+    if (args.length === 1) {
+      // One name: the sender is the other side.
+      const own = ownName();
+      if (!own) {
+        const embed = usage(module.exports.usage);
+        embed.footer = { text: '⚠️ Your account isn’t linked, so give two players.' };
+        return embed;
+      }
+      names = [own, args[0]];
+    }
+    if (names.length !== 2) return usage(module.exports.usage);
+    const [a, b] = names.map((name) => repo.findPlayer(name));
     if (!a || !b) return error('Unknown player.');
     if (a.key === b.key) return error('Pick two different players.');
     const deaths = repo.getEvents('death');

@@ -51,7 +51,7 @@ test('no argument shows your own stats if linked, otherwise the leaderboard', as
   const repo = createRepository(openDatabase(':memory:'));
   const at = '2026-12-25T20:00:00Z';
   const id = '725232902010437712';
-  for (const m of [f.join(at, 'A'), f.chat(at, `[link] A ${id}`)]) {
+  for (const m of [f.join(at, 'A'), f.join(at, 'B'), f.chat(at, `[link] A ${id}`)]) {
     repo.saveBatch('1', [m], parseMessage(m), m.id, true);
   }
   const context = {
@@ -83,4 +83,8 @@ test('no argument shows your own stats if linked, otherwise the leaderboard', as
     assert.match((await send(`?${name}`, '111111111111111111')).title, /leaderboard$/, name);
   }
   assert.match((await send('?leaderboards deaths', id)).title, /leaderboard$/);
+  assert.match((await send('?versus B', id)).description, /\*\*A\*\*.*\*\*B\*\*/);
+  assert.match((await send('?versus B A', id)).description, /\*\*B\*\*.*\*\*A\*\*/);
+  assert.match((await send('?versus', id)).title, /Usage/);
+  assert.match((await send('?versus B', '111111111111111111')).title, /Usage/);
 });

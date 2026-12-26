@@ -20,17 +20,17 @@ Builds leaderboards from DiscordSRV messages. Needs Node.js 22 or newer.
 
 ## Commands
 
-| Command                                                                 | Shows                                                       |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `?leaderboards <advancements\|deaths\|kills\|playtime\|streaks> [week]` | Top players. `week` means the last 7 days (not for streaks) |
-| `?advancements`, `?deaths`, `?kills`, `?playtime`, `?streak`            | Your stats if linked, otherwise the leaderboard             |
-| `?profile [player]`                                                     | All stats for one player                                    |
-| `?seen [player]`                                                        | When a player was last on                                   |
-| `?nemesis [player]`                                                     | What has killed a player most                               |
-| `?online`                                                               | Who is on now                                               |
-| `?versus <a> <b>`                                                       | Kills between two players                                   |
-| `?help`                                                                 | All commands                                                |
-| `?setchannel <id>`                                                      | Admins: choose the DiscordSRV channel                       |
+| Command                                                                 | Shows                                                                       |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `?leaderboards <advancements\|deaths\|kills\|playtime\|streaks> [week]` | Top players. `week` means the last 7 days (not for streaks)                 |
+| `?advancements`, `?deaths`, `?kills`, `?playtime`, `?streak`            | Your stats if linked, otherwise the leaderboard                             |
+| `?profile [player]`                                                     | All stats for one player                                                    |
+| `?seen [player]`                                                        | When a player was last on                                                   |
+| `?nemesis [player]`                                                     | What has killed a player most                                               |
+| `?online`                                                               | Who is on now                                                               |
+| `?versus [a] <b>`                                                       | Kills between two players. With one name, linked users are compared with it |
+| `?help`                                                                 | All commands                                                                |
+| `?setchannel <id>`                                                      | Admins: choose the DiscordSRV channel                                       |
 
 `[player]` can be a name or an @mention, and defaults to you if your account is linked.
 If it isn't, the stat commands show the leaderboard with a warning, and `?profile`, `?seen` and
