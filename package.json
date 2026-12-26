@@ -1,0 +1,26 @@
+{
+  "name": "thukuna-bot",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --max-old-space-size=160 src/index.js",
+    "test": "node --test tests/*.test.js",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "reparse": "node scripts/reparse.js",
+    "advancements": "node scripts/generate-advancements.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "discord.js": "^14.29.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}
