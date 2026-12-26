@@ -1,5 +1,6 @@
 const { resolveDiscordId } = require('../stats/links');
 const { error: errorCard } = require('../utils/embeds');
+const { withSkinHead } = require('../utils/skin-head');
 
 const PREFIX = '?';
 const MENTION = /^<@!?(\d{17,20})>$/;
@@ -41,7 +42,17 @@ module.exports = {
     const home = client.channels.cache.get(eventChannelId)?.guildId;
     if (home && message.guildId !== home) return;
 
-    const reply = (embed) => message.reply({ embeds: [embed], allowedMentions: { parse: [] } });
+    const send = (payload) => message.reply({ ...payload, allowedMentions: { parse: [] } });
+    const reply = async (embed) => {
+      const payload = await withSkinHead(embed, repo.getIconUrl);
+      try {
+        await send(payload);
+      } catch (error) {
+        if (!payload.files) throw error;
+        log.warn('Could not attach the skin head (missing Attach Files?):', error.message);
+        await send({ embeds: [embed] });
+      }
+    };
     try {
       const args = resolveMentions(raw, repo);
       if (!args) {

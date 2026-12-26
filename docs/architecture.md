@@ -42,6 +42,17 @@ Player kills count deaths whose killer is the name of another player seen in the
 
 `?versus` with one name uses the sender's linked player as the other side, through `ownName()`.
 
+## Player heads
+
+`utils/skin-head.js` runs just before a reply is sent. It first reads the SkinsRestorer texture ID
+from the avatar on the player's newest game message (`stats/server-skin.js`). The bot never talks
+to the Minecraft server. A changed skin shows after the player's next join, leave, death or
+advancement.
+
+Otherwise it looks up the player's offline UUID on
+SKLauncher's session server (an undocumented address), crops the head and attaches it. Results,
+including misses, are cached for 10 minutes. Every failure falls back to mc-heads.net.
+
 ## Weekly leaderboards
 
 `?leaderboards <type> week` passes `since` (7 days ago) to the board's `rows`. Sessions that cross

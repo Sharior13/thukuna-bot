@@ -9,7 +9,7 @@ Builds leaderboards from DiscordSRV messages. Needs Node.js 22 or newer.
 2. Copy `.env.example` to `.env`. Use the **same token as DiscordSRV**.
 3. In the Discord Developer Portal, enable **Message Content Intent**.
 4. The bot needs View Channel and Read Message History in the event channel, and Send Messages
-   and Embed Links in the command channel.
+   Embed Links and Attach Files in the command channel.
 5. `npm start`. The first run imports the whole channel history.
 
 ## Keep these DiscordSRV settings
@@ -35,6 +35,21 @@ Builds leaderboards from DiscordSRV messages. Needs Node.js 22 or newer.
 `[player]` can be a name or an @mention, and defaults to you if your account is linked.
 If it isn't, the stat commands show the leaderboard with a warning, and `?profile`, `?seen` and
 `?nemesis` ask for a name.
+
+## Player heads
+
+Replies use the first of these that exists:
+
+1. The player's SkinsRestorer skin, read from DiscordSRV's avatar on their newest game message.
+2. Their SKLauncher skin, matched by exact username.
+3. The mc-heads.net head for their name.
+
+For SkinsRestorer, set this in DiscordSRV's `config.yml`, then restart the server. `{texture}` is
+built into DiscordSRV, so PlaceholderAPI is not needed:
+
+```yaml
+AvatarUrl: 'https://mc-heads.net/avatar/{texture}.png'
+```
 
 ## Linked accounts
 

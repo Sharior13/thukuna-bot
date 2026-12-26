@@ -8,6 +8,9 @@ const { loadModules } = require('../src/utils/loader');
 const messageCreate = require('../src/events/message-create');
 const f = require('./fixtures/messages');
 
+// No real skin lookups from tests.
+globalThis.fetch = async () => ({ status: 404 });
+
 const commands = new Map(
   loadModules(path.join(__dirname, '../src/commands')).map((c) => [c.name, c]),
 );

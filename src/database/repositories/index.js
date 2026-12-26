@@ -62,6 +62,18 @@ function createRepository(db) {
         .pluck()
         .all(),
 
+    /** The avatar address on a player's newest in-game message. */
+    getIconUrl(key) {
+      const row = db
+        .prepare(
+          `SELECT m.embeds, e.event_index AS i FROM events e JOIN messages m USING (message_id)
+           WHERE e.player_key = ? AND e.type IN ('join', 'leave', 'death', 'advancement')
+           ORDER BY e.occurred_at DESC, length(m.message_id) DESC, m.message_id DESC LIMIT 1`,
+        )
+        .get(key);
+      return row ? JSON.parse(row.embeds)[row.i]?.author?.icon_url : undefined;
+    },
+
     findPlayer: (name) =>
       db
         .prepare(
