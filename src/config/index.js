@@ -13,7 +13,6 @@ function loadConfig() {
     channelId: env.DISCORD_CHANNEL_ID,
     commandChannelId: env.COMMAND_CHANNEL_ID || null,
     databasePath: env.DATABASE_PATH || './leaderboards.db',
-    mcVersion: env.MC_VERSION || '26.4.1',
     maxSessionMs: hours * 3_600_000,
   };
 }

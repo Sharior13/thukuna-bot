@@ -2,7 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { computePlaytime } = require('../src/stats/playtime');
 const { computeStreaks } = require('../src/stats/streaks');
-const { computeRarest, loadAdvancements } = require('../src/stats/rarest');
+const { countPlayerKills, killerName } = require('../src/stats/deaths');
+const { countAdvancements } = require('../src/stats/advancements');
 
 const H = 3_600_000;
 const e = (type, hour, name = 'A') => ({ type, at: hour * H, name, key: name.toLowerCase() });
@@ -34,21 +35,30 @@ test('streaks use Kathmandu days', () => {
   assert.deepEqual([s.current, s.longest], [2, 2]);
 });
 
-test('rarest ranks by type, then difficulty, keeping ties', () => {
-  const known = new Map(
-    [
-      { title: 'T', type: 'task', difficulty: 99 },
-      { title: 'C1', type: 'challenge', difficulty: 5 },
-      { title: 'C2', type: 'challenge', difficulty: 5 },
-    ].map((a) => [a.title, a]),
+test('kills count only other known players', () => {
+  const death = (victim, killer) => ({ ...e('death', 1, victim), data: { killer } });
+  const events = [
+    e('join', 0, 'Bob'),
+    death('A', 'bob'),
+    death('A', 'Zombie'),
+    death('Bob', 'Bob'),
+  ];
+  assert.deepEqual([...countPlayerKills(events)], [['bob', { name: 'Bob', count: 1 }]]);
+});
+
+test('weekly windows count only what happened inside them', () => {
+  const events = [e('join', 1), e('leave', 5)];
+  const options = { now: 100 * H, maxMs: 24 * H, since: 3 * H };
+  assert.equal(computePlaytime(events, options).get('a').ms, 2 * H);
+  const earned = [1, 4].map((hour) => ({ ...e('advancement', hour), data: { title: 'T' } }));
+  assert.equal(countAdvancements(earned, 3 * H).size, 0);
+});
+
+test('nemesis names multi-word mobs', () => {
+  assert.equal(killerName('A was slain by Iron Golem using Stick'), 'Iron Golem');
+  assert.equal(
+    killerName('A was squashed by a falling anvil whilst fighting Cave Spider'),
+    'Cave Spider',
   );
-  const unknown = [];
-  const events = ['T', 'C1', 'C2', 'C1', 'Custom'].map((title) => ({ key: 'a', data: { title } }));
-  const best = computeRarest(events, known, (t) => unknown.push(t)).get('a');
-  assert.deepEqual(
-    best.top.map((a) => a.title),
-    ['C1', 'C2'],
-  );
-  assert.deepEqual(unknown, ['Custom']);
-  assert.ok(loadAdvancements('26.4.1').has('Take Aim'));
+  assert.equal(killerName('A fell from a high place'), null);
 });

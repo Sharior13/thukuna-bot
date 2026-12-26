@@ -1,18 +1,22 @@
 const { resolveDiscordId } = require('../stats/links');
+const { error: errorCard } = require('../utils/embeds');
 
 const PREFIX = '?';
 const MENTION = /^<@!?(\d{17,20})>$/;
+
+/** The player name (lower case) linked to a Discord ID, or null. */
+const linkedPlayer = (discordId, repo) =>
+  resolveDiscordId(discordId, {
+    events: repo.getEvents('link', 'unlink'),
+    imported: repo.getImportedLink(discordId),
+    names: repo.getNames(),
+  });
 
 /** Swaps @mentions for linked player names. Returns null if one is not linked. */
 function resolveMentions(args, repo) {
   const resolved = args.map((arg) => {
     const id = MENTION.exec(arg)?.[1];
-    if (!id) return arg;
-    return resolveDiscordId(id, {
-      events: repo.getEvents('link', 'unlink'),
-      imported: repo.getImportedLink(id),
-      names: repo.getNames(),
-    });
+    return id ? linkedPlayer(id, repo) : arg;
   });
   return resolved.includes(null) ? null : resolved;
 }
@@ -37,22 +41,30 @@ module.exports = {
     const home = client.channels.cache.get(eventChannelId)?.guildId;
     if (home && message.guildId !== home) return;
 
-    const reply = (content) =>
-      message.reply({ content: content.slice(0, 2000), allowedMentions: { parse: [] } });
+    const reply = (embed) => message.reply({ embeds: [embed], allowedMentions: { parse: [] } });
     try {
       const args = resolveMentions(raw, repo);
-      if (!args) return void (await reply('That Discord account isn’t linked to a player.'));
+      if (!args) {
+        return void (await reply(errorCard('That Discord account isn’t linked to a player.')));
+      }
       let player = null;
       if (command.player && args[0]) {
         player = repo.findPlayer(args[0]);
-        if (!player) return void (await reply('Unknown player.'));
+        if (!player) return void (await reply(errorCard('Unknown player.')));
+      } else if (command.player) {
+        // No argument: the sender's own stats if linked, otherwise the leaderboard.
+        const own = linkedPlayer(message.author.id, repo);
+        if (own) player = repo.findPlayer(own);
       }
-      const text = await command.execute({ ...context, message, args, player });
-      const note = sync.isBusy() ? '\n-# Still importing history; numbers may change.' : '';
-      await reply(text + note);
+      const embed = await command.execute({ ...context, message, args, player });
+      if (sync.isBusy()) {
+        const note = '⏳ Still importing history; numbers may change.';
+        embed.footer = { text: [embed.footer?.text, note].filter(Boolean).join('\n') };
+      }
+      await reply(embed);
     } catch (error) {
       log.error(`Command ${command.name} failed:`, error);
-      await reply('Something went wrong.').catch(() => {});
+      await reply(errorCard('Something went wrong.')).catch(() => {});
     }
   },
 };

@@ -23,3 +23,23 @@ Edited or deleted Discord messages are not re-read.
 `link`/`unlink` events and the `imported_links` table (migration 002) are applied in time order by
 `stats/links.js`. Mentions are swapped for player names in `events/message-create.js`, so commands
 only ever see names.
+
+## Replies and leaderboards
+
+Commands return a Discord embed object, built with the helpers in `utils/embeds.js`. Each file in
+`leaderboards/` defines one stat. `?leaderboards` loads them all, and `?deaths`, `?playtime` and
+`?streak` and `?kills` reuse the same definitions through `utils/stat-command.js`. With no argument,
+these show the sender's linked player, or the leaderboard if there is none.
+
+Keep a colour and a title on every reply embed, so the parsers never read one as a game event.
+
+Player kills count deaths whose killer is the name of another player seen in the channel.
+
+`?profile` shows every leaderboard for one player.
+
+## Weekly leaderboards
+
+`?leaderboards <type> week` passes `since` (7 days ago) to the board's `rows`. Sessions that cross
+the boundary count only the part inside it. An advancement counts in the week it was first earned.
+
+`?nemesis` reads the killer from the stored death text, so multi-word mobs need no reparse.

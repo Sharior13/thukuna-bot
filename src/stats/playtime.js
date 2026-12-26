@@ -2,7 +2,7 @@
  * Pairs joins with leaves. A server stop ends every session (DiscordSRV sends no
  * leave then). Missing messages give estimated sessions, capped at maxMs.
  */
-function computePlaytime(events, { now, maxMs }) {
+function computePlaytime(events, { now, maxMs, since = 0 }) {
   const players = new Map();
   const open = new Map();
   let lastAny = 0;
@@ -11,8 +11,12 @@ function computePlaytime(events, { now, maxMs }) {
     const session = open.get(key);
     const length = Math.max(0, end - session.start);
     const player = players.get(key);
-    player.ms += Math.min(length, maxMs);
-    player.estimated ||= estimated || length > maxMs;
+    // Cap the session first, then keep only the part inside the window.
+    const counted = session.start + Math.min(length, maxMs) - Math.max(session.start, since);
+    if (counted > 0) {
+      player.ms += counted;
+      player.estimated ||= estimated || length > maxMs;
+    }
     open.delete(key);
   }
 

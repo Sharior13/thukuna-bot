@@ -1,16 +1,21 @@
 const { countKills } = require('../stats/deaths');
-const { escape } = require('../utils/format');
+const { card, error, escape, usage } = require('../utils/embeds');
 
 module.exports = {
   name: 'versus',
   usage: '?versus <a|@user> <b|@user>',
   description: 'How often two players killed each other',
   execute({ repo, args }) {
-    if (args.length !== 2) return `Usage: ${module.exports.usage}`;
+    if (args.length !== 2) return usage(module.exports.usage);
     const [a, b] = args.map((name) => repo.findPlayer(name));
-    if (!a || !b) return 'Unknown player.';
-    if (a.key === b.key) return 'Pick two different players.';
+    if (!a || !b) return error('Unknown player.');
+    if (a.key === b.key) return error('Pick two different players.');
     const deaths = repo.getEvents('death');
-    return `**${escape(a.name)}** ${countKills(deaths, a.key, b.key)} : ${countKills(deaths, b.key, a.key)} **${escape(b.name)}**`;
+    const aKills = countKills(deaths, a.key, b.key);
+    const bKills = countKills(deaths, b.key, a.key);
+    let verdict = 'All square.';
+    if (aKills !== bKills) verdict = `👑 **${escape((aKills > bKills ? a : b).name)}** leads.`;
+    const score = `**${escape(a.name)}**  \`${aKills} : ${bKills}\`  **${escape(b.name)}**`;
+    return card('⚔️ Head to head', `${score}\n\n${verdict}`, 0xe67e22);
   },
 };

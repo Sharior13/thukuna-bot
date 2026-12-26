@@ -9,7 +9,7 @@ Builds leaderboards from DiscordSRV messages. Needs Node.js 22 or newer.
 2. Copy `.env.example` to `.env`. Use the **same token as DiscordSRV**.
 3. In the Discord Developer Portal, enable **Message Content Intent**.
 4. The bot needs View Channel and Read Message History in the event channel, and Send Messages
-   in the command channel.
+   and Embed Links in the command channel.
 5. `npm start`. The first run imports the whole channel history.
 
 ## Keep these DiscordSRV settings
@@ -20,11 +20,23 @@ Builds leaderboards from DiscordSRV messages. Needs Node.js 22 or newer.
 
 ## Commands
 
-`?streak`, `?deaths`, `?playtime`, `?rarest`, `?versus <a> <b>`, `?help`, `?setchannel <id>` (admins).
+| Command                                                                 | Shows                                                       |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `?leaderboards <advancements\|deaths\|kills\|playtime\|streaks> [week]` | Top players. `week` means the last 7 days (not for streaks) |
+| `?advancements`, `?deaths`, `?kills`, `?playtime`, `?streak`            | Your stats if linked, otherwise the leaderboard             |
+| `?profile [player]`                                                     | All stats for one player                                    |
+| `?seen [player]`                                                        | When a player was last on                                   |
+| `?nemesis [player]`                                                     | What has killed a player most                               |
+| `?online`                                                               | Who is on now                                               |
+| `?versus <a> <b>`                                                       | Kills between two players                                   |
+| `?help`                                                                 | All commands                                                |
+| `?setchannel <id>`                                                      | Admins: choose the DiscordSRV channel                       |
+
+`[player]` can be a name or an @mention, and defaults to you if your account is linked.
 
 ## Linked accounts
 
-`?deaths @someone` works for players who linked Discord through DiscordSRV.
+`?deaths` and `?deaths @someone` work for players who linked Discord through DiscordSRV.
 
 New links: set these in DiscordSRV's `config.yml`, using your event channel ID, then restart the
 server:
@@ -49,8 +61,5 @@ seen, using offline-mode UUIDs.
 
 ## Maintenance
 
-- Check the server's Minecraft version and set `MC_VERSION`. For another version, run
-  `npm run advancements -- <version>`. Edit `difficulty` in the data file (higher is harder).
-  The initial values are subjective estimates, not statistics.
 - After changing a parser: stop the bot, run `npm run reparse`.
 - `npm test`, `npm run lint`.
