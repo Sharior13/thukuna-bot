@@ -1,5 +1,5 @@
 const { computePlaytime } = require('../stats/playtime');
-const { avatar, card, escape, usage } = require('../utils/embeds');
+const { avatar, card, escape, notLinked } = require('../utils/embeds');
 
 const IN_GAME = ['join', 'leave', 'death', 'advancement'];
 /** Discord shows this in each reader's own time zone. */
@@ -11,7 +11,7 @@ module.exports = {
   description: 'When a player was last on',
   player: true,
   execute({ repo, player, config }) {
-    if (!player) return usage(module.exports.usage);
+    if (!player) return notLinked('seen');
     const events = repo.getEvents();
     const own = events.filter((e) => e.key === player.key && IN_GAME.includes(e.type));
     const times = computePlaytime(events, { now: Date.now(), maxMs: config.maxSessionMs });

@@ -31,6 +31,9 @@ Commands return a Discord embed object, built with the helpers in `utils/embeds.
 `?streak` and `?kills` reuse the same definitions through `utils/stat-command.js`. With no argument,
 these show the sender's linked player, or the leaderboard if there is none.
 
+Any command with `player: true` can receive no player, when there is no argument and the bot knows
+no link for the sender. It must say so (`notLinked` or a footer warning), not show its usage.
+
 Keep a colour and a title on every reply embed, so the parsers never read one as a game event.
 
 Player kills count deaths whose killer is the name of another player seen in the channel.

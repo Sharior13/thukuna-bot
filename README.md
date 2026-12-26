@@ -33,6 +33,8 @@ Builds leaderboards from DiscordSRV messages. Needs Node.js 22 or newer.
 | `?setchannel <id>`                                                      | Admins: choose the DiscordSRV channel                       |
 
 `[player]` can be a name or an @mention, and defaults to you if your account is linked.
+If it isn't, the stat commands show the leaderboard with a warning, and `?profile`, `?seen` and
+`?nemesis` ask for a name.
 
 ## Linked accounts
 

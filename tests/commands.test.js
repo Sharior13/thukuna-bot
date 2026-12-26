@@ -36,8 +36,10 @@ test('every leaderboard type builds an embed that is not read back as an event',
   embeds.push(run('deaths', [], repo.findPlayer('A')), run('online'));
   for (const name of ['profile', 'seen', 'nemesis']) {
     embeds.push(run(name, [], repo.findPlayer('A')));
-    assert.match(run(name).title, /Usage/, name);
+    assert.match(run(name).description, /isn’t linked/, name);
   }
+  assert.match(run('nemesis', [], repo.findPlayer('B')).description, /No deaths yet/);
+  assert.match(run('kills').footer.text, /isn’t linked/);
   assert.match(run('leaderboards', ['streaks', 'week']).description, /no weekly/);
   assert.match(run('leaderboards', ['deaths', 'month']).title, /Usage/);
   for (const embed of embeds) {
@@ -73,8 +75,11 @@ test('no argument shows your own stats if linked, otherwise the leaderboard', as
     return embed;
   };
 
-  for (const name of ['deaths', 'kills', 'playtime', 'streak']) {
+  for (const name of ['advancements', 'deaths', 'kills', 'playtime', 'streak', 'profile', 'seen']) {
     assert.match((await send(`?${name}`, id)).title, / A$/, name);
+  }
+  assert.match((await send('?nemesis', id)).title, /A’s nemesis$/);
+  for (const name of ['advancements', 'deaths', 'kills', 'playtime', 'streak']) {
     assert.match((await send(`?${name}`, '111111111111111111')).title, /leaderboard$/, name);
   }
   assert.match((await send('?leaderboards deaths', id)).title, /leaderboard$/);

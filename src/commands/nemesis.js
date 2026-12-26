@@ -1,5 +1,5 @@
 const { killerName } = require('../stats/deaths');
-const { avatar, card, escape, plural, usage } = require('../utils/embeds');
+const { avatar, card, escape, plural, notLinked } = require('../utils/embeds');
 
 module.exports = {
   name: 'nemesis',
@@ -7,8 +7,12 @@ module.exports = {
   description: 'What has killed a player most, and their last death',
   player: true,
   execute({ repo, player }) {
-    if (!player) return usage(module.exports.usage);
+    if (!player) return notLinked('nemesis');
     const deaths = repo.getEvents('death').filter((e) => e.key === player.key);
+    const title = `😈 ${escape(player.name)}’s nemesis`;
+    if (!deaths.length) {
+      return { ...card(title, 'No deaths yet, so no nemesis. 🛡️'), thumbnail: avatar(player.name) };
+    }
     const counts = new Map();
     for (const e of deaths) {
       const killer = killerName(e.data.text);
@@ -18,9 +22,9 @@ module.exports = {
     const top = [...counts].filter(([, n]) => n === most).map(([name]) => escape(name));
     const nemesis = most ? `**${top.join(', ')}** · ${plural(most, 'kill')}` : 'None yet';
     return {
-      ...card(`😈 ${escape(player.name)}’s nemesis`, nemesis, 0x992d22),
+      ...card(title, nemesis, 0x992d22),
       thumbnail: avatar(player.name),
-      fields: [{ name: 'Last death', value: escape(deaths.at(-1)?.data.text ?? 'Never died') }],
+      fields: [{ name: 'Last death', value: escape(deaths.at(-1).data.text) }],
     };
   },
 };

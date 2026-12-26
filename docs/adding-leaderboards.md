@@ -18,7 +18,8 @@ const { statCommand } = require('../utils/stat-command');
 module.exports = statCommand(board, { description: '...' });
 ```
 
-The command shows the sender's own stats if linked, otherwise the leaderboard.
+The command shows the sender's own stats if linked, otherwise the leaderboard with a
+"not linked" warning.
 
 The leaderboard file is picked up by `?leaderboards` and listed in its usage automatically. Add the type to the
 README, and add it to the lists in `tests/commands.test.js`.

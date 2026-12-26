@@ -12,6 +12,11 @@ const success = (description) => card('✅ Done', description, COLORS.success);
 const error = (description) => card('❌ Oops', description, COLORS.error);
 const usage = (text) => card('ℹ️ Usage', `\`${text}\``);
 
+const notLinked = (name) =>
+  error(
+    `Your Discord account isn’t linked to a player I know, so I can’t show your stats.\nUse \`?${name} <player>\`, or link your account.`,
+  );
+
 function leaderboardCard(board, rows) {
   const title = `${board.emoji} ${board.title} leaderboard`;
   if (!rows.length) return card(title, 'No data yet.', board.color);
@@ -51,6 +56,7 @@ module.exports = {
   success,
   error,
   usage,
+  notLinked,
   escape,
   plural,
   avatar,

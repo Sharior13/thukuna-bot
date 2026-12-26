@@ -1,5 +1,5 @@
 const path = require('node:path');
-const { avatar, card, escape, standing, usage } = require('../utils/embeds');
+const { avatar, card, escape, standing, notLinked } = require('../utils/embeds');
 const { loadModules } = require('../utils/loader');
 
 // Every leaderboard shows up here automatically.
@@ -12,7 +12,7 @@ module.exports = {
   player: true,
   execute(context) {
     const { player } = context;
-    if (!player) return usage(module.exports.usage);
+    if (!player) return notLinked('profile');
     const fields = boards.map((board) => {
       const { value, rank } = standing(board, player, board.rows(context));
       return { name: `${board.emoji} ${board.title}`, value: `${value}\n${rank}`, inline: true };
